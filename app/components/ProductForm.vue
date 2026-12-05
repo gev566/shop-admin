@@ -4,7 +4,8 @@ import { draftFromProduct, emptyDraft, validateProduct, type ProductDraft } from
 
 // Форма товара: одна и та же для создания и редактирования.
 // Если передан product — поля заполняются его данными.
-const props = defineProps<{ product?: Product; existing: Product[]; categories: string[] }>()
+// busy — пока запрос к API выполняется, кнопка отправки заблокирована (защита от двойного клика)
+const props = defineProps<{ product?: Product; existing: Product[]; categories: string[]; busy?: boolean }>()
 const emit = defineEmits<{ submit: [draft: ProductDraft] }>()
 
 const draft = reactive<ProductDraft>(props.product ? draftFromProduct(props.product) : emptyDraft())
@@ -88,7 +89,9 @@ const fieldAttrs = (field: keyof ProductDraft) => ({
       <slot name="extra" />
       <div class="spacer" />
       <NuxtLink to="/products" class="btn">Отмена</NuxtLink>
-      <button type="submit" class="btn btn--primary">{{ product ? 'Сохранить' : 'Добавить товар' }}</button>
+      <button type="submit" class="btn btn--primary" :disabled="busy" :aria-busy="busy">
+        {{ busy ? 'Сохраняем…' : product ? 'Сохранить' : 'Добавить товар' }}
+      </button>
     </div>
   </form>
 </template>

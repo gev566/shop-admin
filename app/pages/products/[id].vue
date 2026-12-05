@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { errorMessage } from '~/api/client'
 import { draftToProduct, type ProductDraft } from '~/utils/validation'
 
 const route = useRoute()
@@ -13,18 +14,34 @@ useHead({ title: () => `${product.value?.name ?? 'Товар не найден'}
 const session = useSessionStore()
 const confirmOpen = ref(false)
 
-function save(draft: ProductDraft) {
-  store.update(id, draftToProduct(draft))
-  show('Изменения сохранены')
-  navigateTo('/products')
+const saving = ref(false)
+
+async function save(draft: ProductDraft) {
+  saving.value = true
+  try {
+    await store.update(id, draftToProduct(draft))
+    show('Изменения сохранены')
+    await navigateTo('/products')
+  } catch (error) {
+    show(errorMessage(error))
+  } finally {
+    saving.value = false
+  }
 }
 
-function remove() {
+async function remove() {
   const name = product.value?.name
   confirmOpen.value = false
-  store.remove(id)
-  show(`Товар «${name}» удалён`)
-  navigateTo('/products')
+  saving.value = true
+  try {
+    await store.remove(id)
+    show(`Товар «${name}» удалён`)
+    await navigateTo('/products')
+  } catch (error) {
+    show(errorMessage(error))
+  } finally {
+    saving.value = false
+  }
 }
 </script>
 
@@ -32,9 +49,9 @@ function remove() {
   <div>
     <template v-if="product">
       <PageHeader :title="product.name" :subtitle="`Артикул ${product.sku}`" />
-      <ProductForm :product="product" :existing="store.items" :categories="store.categories" @submit="save">
+      <ProductForm :product="product" :existing="store.items" :categories="store.categories" :busy="saving" @submit="save">
         <template #extra>
-          <button v-if="session.can('products.delete')" type="button" class="btn btn--danger-outline" @click="confirmOpen = true">
+          <button v-if="session.can('products.delete')" type="button" class="btn btn--danger-outline" :disabled="saving" @click="confirmOpen = true">
             Удалить товар
           </button>
         </template>

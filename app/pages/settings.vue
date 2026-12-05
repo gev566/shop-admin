@@ -6,8 +6,7 @@ useHead({ title: 'Настройки — Shop Admin' })
 definePageMeta({ permission: 'settings.view' })
 
 const session = useSessionStore()
-const products = useProductsStore()
-const orders = useOrdersStore()
+const data = useAppData()
 const { show } = useToast()
 
 const name = ref(session.storeName)
@@ -25,10 +24,9 @@ function saveName() {
 }
 
 const confirmReset = ref(false)
-function resetAll() {
-  products.resetDemo()
-  orders.resetDemo()
+async function resetAll() {
   confirmReset.value = false
+  await data.resetDemo()
   show('Демо-данные восстановлены')
 }
 

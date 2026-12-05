@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OrderStatus } from '~/types'
+import { errorMessage } from '~/api/client'
 import { ORDER_STATUS_LABELS, nextStatuses, orderTotal } from '~/utils/orders'
 
 const route = useRoute()
@@ -29,15 +30,23 @@ const actions = computed(() =>
   ),
 )
 const confirmCancel = ref(false)
+const saving = ref(false)
 
-function apply(status: OrderStatus) {
+async function apply(status: OrderStatus) {
   if (status === 'cancelled' && !confirmCancel.value) {
     confirmCancel.value = true
     return
   }
   confirmCancel.value = false
-  store.changeStatus(id, status)
-  show(`Статус: ${ORDER_STATUS_LABELS[status].toLowerCase()}`)
+  saving.value = true
+  try {
+    await store.changeStatus(id, status)
+    show(`Статус: ${ORDER_STATUS_LABELS[status].toLowerCase()}`)
+  } catch (error) {
+    show(errorMessage(error))
+  } finally {
+    saving.value = false
+  }
 }
 
 const formatDateTime = (iso: string) =>
@@ -102,6 +111,7 @@ const formatDateTime = (iso: string) =>
                 type="button"
                 class="btn"
                 :class="status === 'cancelled' ? 'btn--danger-outline' : 'btn--primary'"
+                :disabled="saving"
                 @click="apply(status)"
               >
                 {{ status === 'cancelled' && confirmCancel ? 'Точно отменить?' : ACTION_LABELS[status] }}

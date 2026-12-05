@@ -51,8 +51,9 @@ const hasFilters = computed(() => Boolean(query.value || category.value || statu
 const resetFilters = () => router.replace({ query: {} })
 
 const { show } = useToast()
-function resetDemo() {
-  store.resetDemo()
+const data = useAppData()
+async function resetDemo() {
+  await data.resetDemo()
   show('Каталог возвращён к демо-данным')
 }
 

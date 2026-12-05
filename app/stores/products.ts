@@ -1,69 +1,42 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
-import { createDemoProducts } from '~/data/products'
+import { computed, ref } from 'vue'
+import { api } from '~/api/client'
 import type { Product } from '~/types'
 import { LOW_STOCK } from '~/utils/table'
 
-const STORAGE_KEY = 'shop-admin:products'
-
-// Читает сохранённый каталог; если его нет или он испорчен — берём демо-данные
-function load(): Product[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed as Product[]
-    }
-  } catch {
-    // нет доступа к localStorage или битый JSON
-  }
-  return createDemoProducts()
-}
-
-// Хранилище товаров (Pinia, setup-синтаксис). Каталог сохраняется в localStorage,
-// поэтому изменения переживают перезагрузку страницы.
+// Хранилище товаров (Pinia, setup-синтаксис). Данные приходят из REST API:
+// GET /api/products, POST /api/products, PUT и DELETE /api/products/:id.
+// Хранилище обновляется только после успешного ответа сервера.
 export const useProductsStore = defineStore('products', () => {
-  const items = ref<Product[]>(load())
-
-  watch(
-    items,
-    (value) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
-      } catch {
-        // без localStorage просто не сохраняем
-      }
-    },
-    { deep: true },
-  )
+  const items = ref<Product[]>([])
 
   const categories = computed(() => [...new Set(items.value.map((product) => product.category))].sort())
   const lowStockCount = computed(() => items.value.filter((product) => product.status === 'active' && product.stock < LOW_STOCK).length)
+
+  async function fetchAll(): Promise<void> {
+    items.value = await api.get<Product[]>('/api/products')
+  }
 
   function byId(id: number): Product | undefined {
     return items.value.find((product) => product.id === id)
   }
 
-  function add(data: Omit<Product, 'id'>): Product {
-    const id = Math.max(0, ...items.value.map((product) => product.id)) + 1
-    const product = { ...data, id }
-    items.value.push(product)
+  async function add(data: Omit<Product, 'id'>): Promise<Product> {
+    const product = await api.post<Product>('/api/products', data)
+    items.value = [...items.value, product]
     return product
   }
 
-  function update(id: number, data: Omit<Product, 'id'>): void {
-    const index = items.value.findIndex((product) => product.id === id)
-    if (index !== -1) items.value[index] = { ...data, id }
+  async function update(id: number, data: Omit<Product, 'id'>): Promise<Product> {
+    const product = await api.put<Product>(`/api/products/${id}`, data)
+    items.value = items.value.map((item) => (item.id === id ? product : item))
+    return product
   }
 
-  function remove(id: number): void {
+  async function remove(id: number): Promise<void> {
+    await api.delete(`/api/products/${id}`)
     items.value = items.value.filter((product) => product.id !== id)
   }
 
-  // Вернуть исходный демо-каталог — удобно, если всё удалил во время просмотра
-  function resetDemo(): void {
-    items.value = createDemoProducts()
-  }
-
-  return { items, categories, lowStockCount, byId, add, update, remove, resetDemo }
+  return { items, categories, lowStockCount, fetchAll, byId, add, update, remove }
 })
