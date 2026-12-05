@@ -20,7 +20,7 @@ export function useTheme() {
   }
 
   function restore() {
-    let saved: string | null = null
+    let saved: string | null
     try {
       saved = localStorage.getItem(STORAGE_KEY)
     } catch {
