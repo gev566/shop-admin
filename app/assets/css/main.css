@@ -10,7 +10,8 @@
   --accent: #4f46e5;
   --accent-soft: #eceafe;
   --accent-text: #ffffff;
-  --success: #16834f;
+  --success: #13764a;
+  --info: #1f6fb0;
   --warning: #a8620a;
   --danger: #c43a31;
   --radius: 12px;
@@ -30,6 +31,7 @@
     --accent-soft: #26244a;
     --accent-text: #0f1218;
     --success: #4fcf8e;
+    --info: #6cb4ef;
     --warning: #e9a64b;
     --danger: #ff7f75;
   }
@@ -47,6 +49,7 @@
   --accent-soft: #26244a;
   --accent-text: #0f1218;
   --success: #4fcf8e;
+  --info: #6cb4ef;
   --warning: #e9a64b;
   --danger: #ff7f75;
 }

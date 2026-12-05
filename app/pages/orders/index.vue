@@ -127,7 +127,7 @@ const formatDateTime = (iso: string) =>
   cursor: pointer;
 }
 .tab[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-.count { opacity: 0.7; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.count { opacity: 0.85; font-variant-numeric: tabular-nums; margin-left: 2px; }
 
 .search { display: block; margin-bottom: 14px; }
 .search input { width: 100%; max-width: 420px; }

@@ -21,7 +21,7 @@ defineProps<{ status: OrderStatus }>()
 }
 .badge--new { color: var(--accent); }
 .badge--paid { color: var(--warning); }
-.badge--shipped { color: #2f80c4; }
+.badge--shipped { color: var(--info); }
 .badge--delivered { color: var(--success); }
 .badge--cancelled { color: var(--muted); }
 </style>
